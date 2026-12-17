@@ -1,0 +1,271 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  BlanketRun — Smart Winter Donation & Distribution Platform
+  Serverless backend using API Gateway HTTP API, AWS Lambda (Node.js 22), DynamoDB, and S3.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+  JwtSecretParam:
+    Type: String
+    NoEcho: true
+    Default: change-me-in-parameter-override-before-deploy
+  DataProviderParam:
+    Type: String
+    Default: dynamodb
+    AllowedValues:
+      - dynamodb
+      - local
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        NODE_ENV: !Ref EnvironmentName
+        DATA_PROVIDER: !Ref DataProviderParam
+        JWT_SECRET: !Ref JwtSecretParam
+        USERS_TABLE: !Ref UsersTable
+        NGOS_TABLE: !Ref NGOsTable
+        DONATIONS_TABLE: !Ref DonationsTable
+        NGO_REQUESTS_TABLE: !Ref NGORequestsTable
+        VOLUNTEER_TASKS_TABLE: !Ref VolunteerTasksTable
+        DONATION_ACTIVITY_TABLE: !Ref DonationActivityTable
+        NOTIFICATIONS_TABLE: !Ref NotificationsTable
+        CONTACT_INQUIRIES_TABLE: !Ref ContactInquiriesTable
+        S3_BUCKET: !Ref DonationImagesBucket
+
+Resources:
+  BlanketRunHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref EnvironmentName
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  BlanketRunApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/apiLambda.handler
+      Description: Unified BlanketRun API handler for auth, donations, NGOs, volunteers, and admin workflows
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref UsersTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NGOsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DonationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NGORequestsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref VolunteerTasksTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DonationActivityTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NotificationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ContactInquiriesTable
+        - S3WritePolicy:
+            BucketName: !Ref DonationImagesBucket
+      Events:
+        ProxyRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BlanketRunHttpApi
+            Path: /{proxy+}
+            Method: ANY
+        RootRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BlanketRunHttpApi
+            Path: /
+            Method: ANY
+
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunUsers-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: email-index
+          KeySchema:
+            - AttributeName: email
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  NGOsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunNGOs-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: ngoId
+          AttributeType: S
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: ngoId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: userId-index
+          KeySchema:
+            - AttributeName: userId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunDonations-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: donationId
+          AttributeType: S
+        - AttributeName: donorId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: donationId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: donorId-index
+          KeySchema:
+            - AttributeName: donorId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  NGORequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunNGORequests-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: requestId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: requestId
+          KeyType: HASH
+
+  VolunteerTasksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunVolunteerTasks-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: taskId
+          AttributeType: S
+        - AttributeName: donationId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: taskId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: donationId-index
+          KeySchema:
+            - AttributeName: donationId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  DonationActivityTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunDonationActivity-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: activityId
+          AttributeType: S
+        - AttributeName: donationId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: activityId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: donationId-index
+          KeySchema:
+            - AttributeName: donationId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  NotificationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunNotifications-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: notificationId
+          AttributeType: S
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: notificationId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: userId-index
+          KeySchema:
+            - AttributeName: userId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  ContactInquiriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub BlanketRunContactInquiries-${EnvironmentName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: inquiryId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: inquiryId
+          KeyType: HASH
+
+  DonationImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway HTTP API endpoint URL
+    Value: !Sub https://${BlanketRunHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}
+  DonationImagesBucketName:
+    Description: S3 Bucket for donation images
+    Value: !Ref DonationImagesBucket

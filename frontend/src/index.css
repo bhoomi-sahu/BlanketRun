@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core Brand Colors */
+  --color-forest: #123D32;
+  --color-forest-dark: #0B2A22;
+  --color-forest-light: #1B5244;
+  --color-cream: #F5EEDC;
+  --color-cream-light: #FAF6EC;
+  --color-cream-dark: #EADEC2;
+  --color-gold: #D69B55;
+  --color-gold-hover: #C1853F;
+  --color-gold-light: #F2DFC4;
+  --color-charcoal: #26332E;
+  --color-soft-green: #E5EEE8;
+  --color-light-gray: #F5F6F4;
+
+  /* Typography */
+  --font-heading: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Elevation */
+  --shadow-soft: 0 4px 20px -2px rgba(18, 61, 50, 0.08);
+  --shadow-card: 0 10px 30px -6px rgba(18, 61, 50, 0.10);
+  --shadow-elevated: 0 20px 45px -12px rgba(11, 42, 34, 0.18);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-charcoal);
+    background-color: var(--color-cream);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.warm-grid-pattern {
+  background-image: radial-gradient(rgba(18, 61, 50, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.forest-grid-pattern {
+  background-image: radial-gradient(rgba(245, 238, 220, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

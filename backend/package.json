@@ -1,0 +1,17 @@
+{
+  "name": "blanketrun-backend",
+  "version": "1.0.0",
+  "description": "BlanketRun Serverless Backend (Node.js, AWS Lambda, API Gateway, DynamoDB, AWS SAM)",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/localServer.js",
+    "start": "node src/localServer.js",
+    "seed": "node src/scripts/seedLocal.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.750.0",
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/lib-dynamodb": "^3.750.0"
+  }
+}
