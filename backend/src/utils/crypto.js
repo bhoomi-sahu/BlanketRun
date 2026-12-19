@@ -31,9 +31,36 @@ function base64UrlEncode(input) {
 }
 
 function base64UrlDecode(str) {
+  if (
+    typeof str !== 'string' ||
+    !str ||
+    str.length % 4 === 1 ||
+    !/^[A-Za-z0-9_-]+$/.test(str)
+  ) {
+    return null;
+  }
+
   const padLen = (4 - (str.length % 4)) % 4;
   const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(padLen);
-  return Buffer.from(padded, 'base64').toString('utf8');
+  const decoded = Buffer.from(padded, 'base64');
+  const canonical = decoded
+    .toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+
+  return canonical === str ? decoded : null;
+}
+
+function parseJsonSegment(segment) {
+  const decoded = base64UrlDecode(segment);
+  if (!decoded) return null;
+
+  try {
+    return JSON.parse(decoded.toString('utf8'));
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -68,6 +95,18 @@ export function verifyToken(token) {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, body, sig] = parts;
+  if (!header || !body || !sig) return null;
+
+  const decodedHeader = parseJsonSegment(header);
+  if (
+    !decodedHeader ||
+    typeof decodedHeader !== 'object' ||
+    Array.isArray(decodedHeader) ||
+    decodedHeader.alg !== 'HS256' ||
+    decodedHeader.typ !== 'JWT'
+  ) {
+    return null;
+  }
 
   const expected = crypto
     .createHmac('sha256', env.jwtSecret)
@@ -83,14 +122,22 @@ export function verifyToken(token) {
     return null;
   }
 
-  try {
-    const decoded = JSON.parse(base64UrlDecode(body));
-    const now = Math.floor(Date.now() / 1000);
-    if (decoded.exp && decoded.exp < now) return null;
-    return decoded;
-  } catch {
+  const decoded = parseJsonSegment(body);
+  if (
+    !decoded ||
+    typeof decoded !== 'object' ||
+    Array.isArray(decoded) ||
+    typeof decoded.exp !== 'number' ||
+    !Number.isFinite(decoded.exp) ||
+    typeof decoded.iat !== 'number' ||
+    !Number.isFinite(decoded.iat)
+  ) {
     return null;
   }
+
+  const now = Math.floor(Date.now() / 1000);
+  if (decoded.exp <= now) return null;
+  return decoded;
 }
 
 export function generateId(prefix = 'id') {

@@ -7,7 +7,7 @@ import os from 'node:os';
 const tmpDb = path.join(os.tmpdir(), `blanketrun-test-${Date.now()}.json`);
 process.env.LOCAL_DATA_FILE = tmpDb;
 process.env.DATA_PROVIDER = 'local';
-process.env.JWT_SECRET = 'test-secret-key-for-node-test';
+process.env.JWT_SECRET = 'test-secret-key-for-node-test-32-bytes';
 
 const { handler } = await import('../src/handlers/apiLambda.js');
 const { repo } = await import('../src/repositories/index.js');
