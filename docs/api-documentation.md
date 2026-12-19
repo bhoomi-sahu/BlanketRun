@@ -28,6 +28,7 @@ Protected routes require header: `Authorization: Bearer <jwt-token>`
 ## NGOs
 - `POST /ngos/register` — Create NGO profile for an `ngo` user
 - `GET /ngos` — Public list of NGOs with verification status
+- `GET /ngos/matches` — Authenticated NGO-only ranked rule-based matching recommendations (`score` 0–100, `matchReasons`, `incompatibleCriteria`)
 - `GET /ngos/:id` — NGO profile and need requests
 - `POST /ngos/requests` — NGO creates winter supply request
 - `GET /ngos/requests` — List requests (`?mine=true` for authenticated NGO)

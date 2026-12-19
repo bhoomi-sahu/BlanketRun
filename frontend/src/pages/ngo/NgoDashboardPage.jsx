@@ -6,6 +6,7 @@ import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Spinner from '../../components/ui/Spinner';
+import SmartMatchesSection from '../../components/ngo/SmartMatchesSection';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
@@ -78,6 +79,8 @@ export default function NgoDashboardPage() {
         <MetricCard label="Active Deliveries" value={activeDeliveries} icon={Truck} />
         <MetricCard label="Completed Receipts" value={completedCount} icon={CheckCircle2} tone="success" />
       </div>
+
+      <SmartMatchesSection />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card variant="white" className="p-6 lg:col-span-7">

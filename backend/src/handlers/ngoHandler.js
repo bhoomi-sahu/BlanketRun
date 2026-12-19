@@ -1,6 +1,7 @@
 import { jsonResponse } from '../utils/response.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import * as ngoService from '../services/ngoService.js';
+import * as matchingService from '../services/matchingService.js';
 
 export async function handleRegisterNgo({ headers, body }) {
   const user = await requireAuth(headers);
@@ -40,4 +41,10 @@ export async function handleUpdateNgoRequest({ headers, params, body }) {
   const user = await requireAuth(headers);
   const request = await ngoService.updateNeedRequest(user, params.id, body);
   return jsonResponse(200, { request });
+}
+
+export async function handleGetNgoMatches({ headers }) {
+  const user = await requireAuth(headers);
+  const result = await matchingService.getMatchesForNgoUser(user);
+  return jsonResponse(200, result);
 }

@@ -37,6 +37,7 @@ const routes = [
 
   // NGOs (static paths before :id)
   { method: 'POST', pattern: /^\/ngos\/register$/, fn: ngoHandler.handleRegisterNgo },
+  { method: 'GET', pattern: /^\/ngos\/matches$/, fn: ngoHandler.handleGetNgoMatches },
   { method: 'POST', pattern: /^\/ngos\/requests$/, fn: ngoHandler.handleCreateNgoRequest },
   { method: 'GET', pattern: /^\/ngos\/requests$/, fn: ngoHandler.handleListNgoRequests },
   {
