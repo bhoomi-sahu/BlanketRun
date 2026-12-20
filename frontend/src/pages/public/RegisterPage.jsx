@@ -207,7 +207,7 @@ export default function RegisterPage() {
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="+1 555 234 5678"
+                    placeholder="+91 7224014511"
                     className="mt-1.5 w-full rounded-xl border border-forest/15 bg-cream-light/40 px-4 py-2.5 text-sm focus:border-forest focus:bg-white focus:outline-none"
                   />
                 </div>

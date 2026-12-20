@@ -62,17 +62,19 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm text-cream/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-                <span>Winter Coordination Hub, Sector 14 Community Relief Center</span>
+                <span>Bhopal, Madhya Pradesh, India</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-gold" />
-                <a href="mailto:support@blanketrun.org" className="hover:text-gold">
-                  support@blanketrun.org
+                <a href="mailto:blanketrun.team@gmail.com" className="hover:text-gold">
+                  blanketrun.team@gmail.com
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-gold" />
-                <span>+1 (555) 014-8820 (Winter Relief Desk)</span>
+                <a href="tel:+917224014511" className="hover:text-gold">
+                  call - 7224014511
+                </a>
               </li>
             </ul>
           </div>

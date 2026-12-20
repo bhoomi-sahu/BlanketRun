@@ -60,15 +60,19 @@ export default function ContactPage() {
               <div className="mt-6 space-y-4 text-sm text-cream/90">
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-5 w-5 text-gold shrink-0" />
-                  <span>Sector 14 Community Relief Hub, Winter Coordination Wing</span>
+                  <span>Bhopal, Madhya Pradesh, India</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="h-5 w-5 text-gold shrink-0" />
-                  <span>support@blanketrun.org</span>
+                  <a href="mailto:blanketrun.team@gmail.com" className="hover:text-gold">
+                    blanketrun.team@gmail.com
+                  </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-gold shrink-0" />
-                  <span>+1 (555) 014-8820</span>
+                  <a href="tel:+917224014511" className="hover:text-gold">
+                    +91 7224014511
+                  </a>
                 </div>
               </div>
             </Card>
