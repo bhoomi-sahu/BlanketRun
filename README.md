@@ -1,125 +1,307 @@
-# BlanketRun — Smart Winter Donation & Distribution Platform
+# 🧣 BlanketRun – Smart Winter Donation & Distribution Platform
 
-> **"Spread Warmth. Share Hope."**
+**Spread Warmth. Share Hope.**
 
-BlanketRun connects individuals donating winter essentials with verified NGOs, shelters, and local pickup volunteers through a transparent, role-based, end-to-end distribution workflow.
+BlanketRun is a smart winter donation and distribution platform that connects donors, NGOs, and volunteers to help winter essentials reach people in need.
+
+Our mission is to make winter donations more organized, transparent, and accessible through a centralized platform.
+
+<p align="center">
+  <a href="https://blanket-run-sigma.vercel.app/">Live Frontend Demo</a> •
+  <a href="https://github.com/bhoomi-sahu/BlanketRun">GitHub Repository</a>
+</p>
 
 ---
 
-## 1. Problem Statement
-Every winter, households have unused blankets, coats, sweaters, and warm clothing, while shelters and outreach groups face urgent cold-weather shortages. Without structured coordination, donors lack visibility into where items are needed, NGOs struggle to track incoming supplies, and last-mile pickups remain fragmented.
+## 🌍 Problem Statement
 
-## 2. Solution
-BlanketRun provides dedicated portals for four roles:
-- **Donors:** List winter essentials, choose doorstep pickup or drop-off, browse NGO needs, and follow every delivery step.
-- **NGOs / Shelters:** Publish prioritized winter supply requests, accept or decline incoming pledges, assign volunteers, and confirm receipt.
-- **Volunteers:** Claim open pickup tasks, view pickup & shelter addresses, and update transit statuses in real time.
-- **Administrators:** Verify NGO accounts before they handle donations, oversee users and deliveries, and inspect platform analytics.
+During winter, many underprivileged people struggle to access essential items such as blankets, jackets, sweaters, and warm clothing.
 
-## 3. Key Features
-- **Complete 15-Step Donation Lifecycle:** `Pending → Approved → Assigned → Pickup Scheduled → Picked Up → Out for Delivery → Delivered → Completed` with strict state-transition validation and timestamped `DonationActivity` history.
-- **NGO Verification Enforcement:** Newly registered NGOs begin as `Pending Verification` and cannot accept donations until explicitly verified by an Admin.
-- **In-App Notifications:** Automatic status notifications for donors, NGOs, and volunteers.
-- **Admin Analytics (Recharts):** Live charts for donations by category, status distribution, monthly volume, NGO request fulfillment, and volunteer activity.
-- **Serverless-First Backend:** Single AWS Lambda + API Gateway handler (`backend/src/handlers/apiLambda.js`) runnable locally via Node.js HTTP wrapper, AWS SAM Local (`sam local start-api`), and DynamoDB / DynamoDB Local.
+Donors, NGOs, and volunteers often face coordination challenges:
 
-## 4. Technology Stack
-- **Frontend:** React 19, Vite 6, Tailwind CSS v4, React Router v7, Axios, Lucide React, Recharts
-- **Backend:** Node.js 22, AWS Lambda, Amazon API Gateway (HTTP API), AWS SAM
-- **Database & Storage:** Amazon DynamoDB (`@aws-sdk/lib-dynamodb`) with local file repository adapter fallback (`localStore.js`), Amazon S3 (`s3Storage.js`) when configured
+- Donors may not know which shelters need specific winter essentials.
+- NGOs struggle to coordinate incoming donations with their requirements.
+- Volunteers need better coordination for donation pickups and deliveries.
+- Tracking donation availability and fulfillment can be difficult.
+- Matching available donations with the right NGO requirements requires an organized process.
 
-## 5. Design System
-- **Forest Green:** `#123D32`
-- **Warm Cream:** `#F5EEDC`
-- **Warm Gold:** `#D69B55`
-- **Charcoal:** `#26332E` | **Soft Green:** `#E5EEE8` | **Light Gray:** `#F5F6F4`
-- **Typography:** `Poppins` (headings) & `Inter` (body)
+The challenge is to connect donation collection, shelter requirements, and volunteer coordination through one platform.
 
-## 6. Architecture & AWS Integration
-See [docs/architecture.md](docs/architecture.md) and [docs/api-documentation.md](docs/api-documentation.md).
-- **AWS SAM Template:** [backend/template.yaml](backend/template.yaml) defines `BlanketRunHttpApi`, `BlanketRunApiFunction`, 8 DynamoDB tables with GSIs, and `DonationImagesBucket` (S3).
-- **Local vs. Cloud Separation:** Local development runs with `DATA_PROVIDER=local` by default (zero AWS account or billing required). Setting `DATA_PROVIDER=dynamodb` (optionally with `DYNAMODB_ENDPOINT=http://localhost:8000` for DynamoDB Local) switches seamlessly to DynamoDB.
+## 💡 Our Solution
 
-## 7. Local Setup Instructions
+BlanketRun provides a centralized platform where:
+
+- **Donors** can contribute winter essentials and manage their donations.
+- **NGOs** can create winter supply requests and manage fulfillment.
+- **Volunteers** can participate in pickup and delivery coordination.
+- **Smart Donation Matching** recommends suitable donations to NGOs based on category, quantity, location, and request priority.
+
+Our goal is to reduce coordination gaps and help winter essentials reach people who need them.
+
+## ✨ Key Features
+
+### 👤 Donor Dashboard
+- User registration and login.
+- Add winter donation details.
+- Select donation categories.
+- Provide quantity and location information.
+- Track donation status.
+
+### 🏢 NGO Dashboard
+- NGO registration and profile management.
+- Create winter supply requests.
+- Specify item category, required quantity, and priority.
+- Manage request fulfillment.
+- View suitable donation recommendations.
+
+### 🧤 Volunteer Dashboard
+- Volunteer registration and login.
+- Support donation pickup and delivery coordination.
+- Participate in the winter relief workflow.
+
+### 🧠 Smart Donation Matching
+
+One of the key features of BlanketRun is its rule-based Smart Donation Matching system.
+
+It calculates a compatibility score between donations and NGO requests.
+
+**Matching criteria:**
+
+| Criteria | Maximum Score |
+|---|---:|
+| Item Category | 40 |
+| Quantity Availability | 25 |
+| Location Compatibility | 20 |
+| NGO Request Priority | 15 |
+| **Total** | **100** |
+
+The matching system provides:
+- Match score and percentage.
+- Match tier.
+- Reasons behind recommendations.
+- Incompatible criteria information.
+
+The system helps NGOs identify relevant available donations.
+
+**Note:** This is a deterministic rule-based matching system, not a machine learning model.
+
+### 🔐 Authentication and Security
+- JWT-based authentication.
+- Role-based access control.
+- Password hashing using scrypt.
+- Protected backend API routes.
+- Token signature and expiration validation.
+- Input validation.
+
+---
+
+## 🔄 How It Works
+
+1. **Donate:** Donors list their unused winter essentials.
+2. **Match:** NGOs review suitable donation recommendations.
+3. **Coordinate:** Volunteers support the pickup and delivery process.
+4. **Deliver:** Winter essentials are coordinated towards shelters and people in need.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend user interface |
+| JavaScript | Application programming logic |
+| Tailwind CSS | Responsive styling |
+| Node.js | Backend runtime |
+| Express.js | Backend API and routing |
+| JWT | Authentication and authorization |
+| Scrypt | Password hashing |
+| AWS SDK | AWS service integration packages |
+| AWS SAM CLI | Serverless template validation and build |
+| Docker | Container runtime for local SAM execution |
+| Vite | Frontend development and build tool |
+
+### Storage Architecture
+
+The backend supports a local storage adapter and a DynamoDB adapter.
+
+- Local development currently uses the local-file adapter.
+- DynamoDB adapter is available for AWS database integration.
+
+A live AWS database connection is not currently claimed.
+
+---
+
+## 🏗️ Project Structure
+
+```text
+BlanketRun/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── handlers/
+│   │   ├── repositories/
+│   │   ├── services/
+│   │   ├── scripts/
+│   │   └── utils/
+│   ├── tests/
+│   ├── template.yaml
+│   └── package.json
+│
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 20+ (tested on Node.js 24)
-- Optional for SAM/DynamoDB local emulation: Docker & AWS SAM CLI
 
-### Step 1: Install Dependencies
+Make sure you have installed:
+
+- Node.js
+- npm
+- Git
+- Docker Desktop (for local AWS SAM Lambda execution)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/bhoomi-sahu/BlanketRun.git
+cd BlanketRun
+```
+
+### 2. Setup Backend
+
 ```bash
 cd backend
 npm install
-
-cd ../frontend
-npm install
 ```
 
-### Step 2: Seed Local Development Data (Optional)
-```bash
-cd backend
-npm run seed
-```
-This creates local test accounts (password: `BlanketRun#2026`):
-- Admin: `admin@blanketrun.local`
-- Donor: `donor@blanketrun.local`
-- Verified NGO: `ngo@blanketrun.local`
-- Pending NGO: `pending-ngo@blanketrun.local`
-- Volunteer: `volunteer@blanketrun.local`
+Create a `.env` file inside the backend folder:
 
-### Step 3: Run Backend & Frontend Locally
-Terminal 1 (Backend API on port `4000`):
+```env
+NODE_ENV=development
+PORT=4000
+DATA_PROVIDER=local
+JWT_SECRET=your_private_random_secret
+ALLOWED_ORIGIN=http://localhost:5173
+```
+
+Generate a secure JWT secret locally. Never commit your `.env` file or share secret values publicly.
+
+Start the backend:
+
 ```bash
-cd backend
 npm run dev
 ```
 
-Terminal 2 (Frontend Vite dev server on port `5173`):
+Backend runs at:
+
+```text
+http://localhost:4000
+```
+
+### 3. Setup Frontend
+
+Open another terminal:
+
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
 
-## 8. Running With AWS SAM Local & DynamoDB Local (Optional)
-1. Start DynamoDB Local via Docker:
-   ```bash
-   docker run -d -p 8000:8000 --name blanketrun-ddb amazon/dynamodb-local
-   ```
-2. Create tables in DynamoDB Local:
-   ```bash
-   cd backend
-   DYNAMODB_ENDPOINT=http://localhost:8000 node src/scripts/createDynamoTables.js
-   ```
-3. Build and run SAM Local:
-   ```bash
-   cd backend
-   sam build
-   sam local start-api --port 3000
-   ```
-4. Point frontend `VITE_API_BASE_URL=http://127.0.0.1:3000` in `frontend/.env` when testing against SAM Local.
+Frontend runs at:
 
-> **Important:** Nothing is deployed to AWS automatically. Only deploy to an approved AWS sandbox using `sam deploy --guided` when authorized.
+```text
+http://localhost:5173
+```
 
-## 9. Environment Variables
-See [.env.example](.env.example). Never commit `.env` files, JWT secrets, or AWS credentials.
+Open the local URL in your browser.
 
-## 10. Testing
-Run backend end-to-end workflow tests:
+---
+
+## 🧪 Testing
+
+To run backend tests:
+
 ```bash
 cd backend
 npm test
 ```
-Build frontend production bundle:
+
+To build the frontend:
+
 ```bash
 cd frontend
 npm run build
 ```
 
-## 11. Demo Video & Screenshots
-- Demo Video Link: *Pending recording after local demo walkthrough*
-- Screenshots: *Capture from local run on `http://localhost:5173`*
+---
 
-## 12. Team & Future Improvements
-- **Future Improvements:** Interactive map routing for multi-stop volunteer runs, push notifications, and automated cold-weather alert triggers.
-- **License:** MIT ([LICENSE](LICENSE))
+## ☁️ AWS Usage
+
+BlanketRun uses the **AWS Serverless Application Model (AWS SAM) CLI**, an AWS open-source development tool.
+
+AWS SAM CLI was used for:
+
+- Validating the serverless application template.
+- Building the serverless application.
+
+The project also contains a serverless architecture and a DynamoDB adapter intended for AWS integration.
+
+**Current development status:** The AWS SAM template validation and build have been completed. Local Lambda execution and live AWS cloud deployment are not yet confirmed.
+
+AWS Lambda, API Gateway, DynamoDB, and S3 are part of the planned serverless architecture; they should not be considered live deployed services.
+
+---
+
+## 🌱 Social Impact
+
+BlanketRun aims to:
+
+- Encourage winter clothing donations.
+- Improve coordination between donors and NGOs.
+- Help shelters identify suitable available donations.
+- Support volunteers in winter relief activities.
+- Make the donation process more organized and transparent.
+
+---
+
+## 👥 Team
+
+**Team BlanketRun**
+
+- Bhoomi Sahu – Project development and implementation.
+- Bhumi Malviya – Team member.
+
+---
+
+## 🔗 Project Links
+
+- **GitHub:** https://github.com/bhoomi-sahu/BlanketRun
+- **Live Frontend:** https://blanket-run-sigma.vercel.app/
+
+---
+
+## ❤️ Our Vision
+
+Every blanket, jacket, and sweater can make a difference.
+
+We believe technology can bring communities together and make winter relief more accessible.
+
+**BlanketRun – Spread Warmth. Share Hope.**
+
+---
+
+*Built for AWS Winter Hacks 2026.*
